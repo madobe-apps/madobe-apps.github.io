@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>eGFR スロープ</title>
+<meta name="claude:search" content="血清クレアチニンを患者ごと・日付ごとに記録すると、eGFR とその年間の傾き（スロープ）を計算し、腎臓専門医への紹介、ARB・ACE阻害薬、SGLT2阻害薬、トルバプタンの基準に当たるかを日本腎臓学会のガイドラインに沿って示す医療者向けの計算ページ。折れ線グラフと判定の一覧。CKD 計算機、腎機能トラッカー。">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a6c74"><meta name="apple-mobile-web-app-title" content="eGFR">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111416);--panel:light-dark(#f4f6f6,#1a1f21);--ink:light-dark(#15201f,#eef2f1);--sub:light-dark(#586463,#a3afad);--line:light-dark(#d9dfde,#333b3d);--acc:light-dark(#0a6c74,#5cc3ca);--onacc:light-dark(#fff,#0c1a1b);--red:light-dark(#b3261e,#ff8f85);--amb:light-dark(#8a5300,#f0b45c);--ok:light-dark(#2f6b3a,#86cf92);
+--h0:light-dark(#cfe8d2,#254a2d);--h1:light-dark(#f8eaa6,#5a4d12);--h2:light-dark(#f8cf9f,#6b4215);--h3:light-dark(#f3b3ab,#702a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}main,header{max-width:1120px;margin:auto;padding-inline:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:14px}
+h1{font-size:20px;margin:0;flex:1 1 110px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:17px;margin:0;line-height:1.4}
+main{display:grid;gap:28px;padding-bottom:48px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start}.wide{grid-column:1/-1}}
+.col{display:grid;gap:28px}@media(max-width:899px){.col{display:contents}.last{order:1}}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px;width:100%}
+button{width:auto;cursor:pointer}button.go{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+button.x{border:0;background:none;color:var(--sub);padding:8px;font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.wrap{max-width:1120px;margin:auto;padding:0 16px 48px}#pl{list-style:none;margin:8px 0 0;padding:0}#pl li{border-top:1px solid var(--line)}#pl li:last-child{border-bottom:1px solid var(--line)}#pl button{width:100%;border:0;border-radius:0;background:none;padding:14px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;text-align:left}#pl b{font-size:17px;overflow-wrap:anywhere}#pl .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#pl small{font-size:14px;color:var(--sub);font-weight:400}#pl .red{color:var(--red);font-weight:600}#pl .need{color:var(--amb);font-weight:600}
+.ru{padding-left:1.2em;max-width:42em}.ru li{margin-bottom:14px}.ru b{display:block}#inst{margin-top:16px}#again{padding-left:0}
+#pn{overflow-wrap:anywhere}#inp{background:var(--panel);border-radius:12px;padding:16px}#inp h2{margin-bottom:4px}#inp details{border:0}#inp .f{padding:4px 0 16px}#psum::after,#inp details:not(#prof) summary::after{content:"開く";margin-left:auto;padding-left:12px;font-size:14px;flex:none}#inp details[open]>summary::after{content:"閉じる"!important}summary{list-style:none}summary::-webkit-details-marker{display:none}
+.add{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+label{font-size:14px;color:var(--sub);display:block}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.now b{display:block;font-size:44px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.now span{font-size:14px;color:var(--sub)}
+.note{font-size:14px;color:var(--sub);margin:8px 0 0}
+.err{color:var(--red);font-size:14px;margin:6px 0 0}
+.j{border-top:1px solid var(--line);padding:16px 0}
+.j .v{font-size:14px;font-weight:600;color:var(--sub)}
+.j.red .v,.j.red h3{color:var(--red)}.j.do .v{color:var(--acc)}.j.need .v{color:var(--amb)}.j.ok .v{color:var(--ok)}
+.j ul{margin:6px 0 0;padding-left:1.2em;font-size:15px}.j li{margin:2px 0}
+.j small{display:block;color:var(--sub);font-size:13px;margin-top:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:6px 4px;font-size:15px;line-height:1.25}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.seg small{display:block;font-size:13px}
+.f{display:grid;gap:14px}.two{align-items:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.ck label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:15px}.ck input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}th{color:var(--sub);font-size:13px}td:first-child,th:first-child{text-align:left}
+tr.off td{color:var(--sub);text-decoration:line-through}tr.off td:last-child{text-decoration:none}
+#heat td,#heat th{text-align:center;border:2px solid var(--bg);height:36px;font-size:13px;color:var(--ink)}#heat td.on{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}#heat tr.row td{outline:2px solid var(--ink);outline-offset:-2px}
+.c0{background:var(--h0)}.c1{background:var(--h1)}.c2{background:var(--h2)}.c3{background:var(--h3)}
+#ch{width:100%;height:270px;display:block;touch-action:pan-y}#tip{font-size:14px;min-height:1.6em;color:var(--sub)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc)}
+details{border-top:1px solid var(--line)}details>div{padding-bottom:16px;display:grid;gap:10px}
+a{color:var(--acc)}.src{font-size:14px;padding-left:1.2em;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body>
+<div id="intro" hidden><header><h1>はじめに</h1></header><div class="wrap">
+<ul class="ru"><li><b>医師など医療者のための計算ページです。</b>判定はガイドラインの基準との照合で、診断や処方は診察した医師が決めます。患者さんがご自分の治療を決めるためには使わないでください。</li><li><b>氏名・患者 ID は入れないでください。</b>呼び名は自分だけに分かるものにします。</li><li><b>記録はこの端末の中だけに残ります。</b>どこにも送られません。ブラウザのデータを消したり機種を変えたりすると消えるので、一覧の「控え」で写しを取ってください。</li></ul>
+<button class="go" id="agree">確認して使う</button></div></div>
+<div id="list">
+<header><h1>患者を選ぶ</h1><button class="go" id="newp">患者を追加</button></header>
+<div class="wrap"><input id="q" type="search" aria-label="呼び名で探す" placeholder="呼び名で探す" autocomplete="off" hidden><ul id="pl"></ul><p class="note" id="sv">記録はこの端末のブラウザの中だけに残ります。</p>
+<div id="inst" hidden><button id="instb">ホーム画面に追加</button><p class="note" id="insti"></p></div>
+<button class="x" id="again">はじめにを読む</button>
+<details><summary>控え</summary><div><p class="note">ブラウザのデータを消すと記録も消えるので、全員分の控えを取ってください。戻すと、今の記録は控えの内容に置き換わります。</p><textarea id="bk" rows="4" aria-label="控えの文字列"></textarea><div class="bar"><button id="exp">控えを作る</button><button id="imp">控えから戻す</button></div><p class="note" id="bkm"></p></div></details></div>
+</div>
+<div id="one" hidden>
+<header><button id="back">‹ 患者一覧</button><h1 id="pn"></h1></header>
+<main>
+<div class="col">
+ <section id="inp"><h2>入力</h2>
+ <details id="prof"><summary id="psum">患者の情報</summary><div class="f">
+  <div class="two"><label>呼び名（氏名は不可）<input id="name" autocomplete="off"></label><label>性別<select id="sex"><option value="m">男性</option><option value="f">女性</option></select></label>
+  <label>生まれた年（西暦）<input id="by" inputmode="numeric" autocomplete="off"></label><label>生まれた月<select id="bm"></select></label></div>
+  <div><label>蛋白尿（尿蛋白/Cr 比 g/gCr。糖尿病は尿アルブミン/Cr 比 mg/gCr）</label><div class="seg" id="alb"></div></div>
+  <div class="ck"><label><input type="checkbox" id="dm">糖尿病</label><label><input type="checkbox" id="ht">高血圧</label><label><input type="checkbox" id="hu">血尿（＋）</label><label><input type="checkbox" id="pkd">多発性嚢胞腎（ADPKD）</label></div>
+  <div id="pk" hidden><label>両腎の総容積（TKV）</label><table id="tk"></table><div class="add"><label>撮影日<input id="td" type="date"></label><label>TKV（mL）<input id="tv" inputmode="numeric" autocomplete="off"></label><button id="tadd">追加</button></div></div>
+  <div class="two"><label>ARB・ACE阻害薬 開始<input type="date" id="ras"></label><label>SGLT2阻害薬 開始<input type="date" id="sg"></label><label id="tolw">トルバプタン 開始<input type="date" id="tol"></label></div>
+ </div></details>
+ <div class="add"><label>採血日<input id="d" type="date"></label><label>Cr（mg/dL）<input id="cr" inputmode="decimal" autocomplete="off" placeholder="1.02"></label><button class="go" id="add">記録</button></div>
+ <p class="err" id="err" role="alert"></p>
+ <details><summary>過去の値をまとめて入れる</summary><div><label>1 行に「日付 Cr」。例：2025/4/1 1.02（R7.4.1 も可）<textarea id="bulk" rows="5"></textarea></label><div><button id="bulkgo">取り込む</button></div><p class="note" id="bulkm"></p></div></details>
+ </section>
+ <section class="last"><h2>記録</h2><table id="rec"></table>
+ <details><summary>この患者を消す</summary><div><p class="note">記録もすべて消えます。元に戻せません。</p><div><button id="del">この患者を消す</button></div></div></details>
+ <details><summary>計算と出典</summary><div>
+  <p class="note">eGFR = 194 × Cr<sup>−1.094</sup> × 年齢<sup>−0.287</sup>（女性 × 0.739）、酵素法の Cr・18 歳以上。傾きは最小二乗の直線。3 点以上で計算し、期間が 1 年に満たないうちは参考とする（この 2 つはこのページの決めごとで、ガイドラインの規定ではない）。急性腎障害のときの値は記録の「除く」で外す。</p>
+  <ul class="src">
+  <li><a href="https://jsn.or.jp/data/gl2023_ckd_ch01.pdf">エビデンスに基づく CKD 診療ガイドライン 2023 第1章</a>（紹介基準 p.17–18、進行の評価 p.13–14）</li>
+  <li><a href="https://jsn.or.jp/data/gl2023_ckd_ch02.pdf">同 第2章</a>（降圧目標 CQ2-1、推奨降圧薬 p.9）</li>
+  <li><a href="https://cdn.jsn.or.jp/data/CKD_SGLT2inhibitor_recommendation_20221129_2.pdf">CKD 治療における SGLT2 阻害薬の適正使用に関する recommendation（2022）</a></li>
+  <li><a href="https://jsn.or.jp/academicinfo/report/evidence_PKD_guideline2020.pdf">多発性嚢胞腎診療ガイドライン 2020</a>（CQ2 p.44–49）</li>
+  <li><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/300119_2139011D1049_1_04">トルバプタン 電子添文</a></li>
+  <li><a href="https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf">KDIGO 2024 CKD Guideline</a></li></ul>
+  <p class="note">CKD 診療ガイド 2024 は公開 PDF が開けず、照合していません。医療者の判断を助けるための試作で、診断や処方を決めるものではありません。</p></div></details>
+</section>
+</div>
+<div class="col">
+ <section><div class="now" id="now"></div><p class="note" id="nown"></p></section>
+ <section><svg id="ch" role="img" aria-label="eGFR の推移"></svg><div id="tip"></div>
+  <label>傾きを計算する期間<select id="win"><option value="auto">自動（薬の開始後3か月を除く）</option><option value="all">すべて</option><option value="730">直近2年</option><option value="365">直近1年</option></select></label></section>
+ <section><h2>判定</h2><div id="js" aria-live="polite"></div></section>
+ <section><h2>重症度分類</h2><table id="heat"></table><p class="note" id="nextt"></p></section>
+</div>
+</main></div>
+<script id="core">
+const DAY=864e5,T=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)},days=(a,b)=>Math.round((T(b)-T(a))/DAY);
+const r1=x=>Math.round(x*10)/10;
+const ageAt=(p,d)=>{const[y,m]=d.split('-').map(Number);return y-p.by-(m<p.bm?1:0)};
+const egfr=(cr,age,sex)=>r1(194*cr**-1.094*age**-0.287*(sex==='f'?0.739:1));
+const stage=e=>e>=90?0:e>=60?1:e>=45?2:e>=30?3:e>=15?4:5,GN=['G1','G2','G3a','G3b','G4','G5'];
+const HEAT=[[0,1,2],[0,1,2],[1,2,3],[2,3,3],[3,3,3],[3,3,3]];
+const T95=[0,12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23];
+const addD=(s,n)=>new Date(T(s)+n*DAY).toISOString().slice(0,10);
+function fit(a){const n=a.length;if(n<3)return null;const t0=T(a[0].d),x=a.map(q=>(T(q.d)-t0)/DAY/365.25),y=a.map(q=>q.e),mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;let sx=0,sy=0;x.forEach((v,i)=>{sx+=(v-mx)**2;sy+=(v-mx)*(y[i]-my)});if(!sx)return null;const b=sy/sx,c=my-b*mx,sse=x.reduce((s,v,i)=>s+(y[i]-c-b*v)**2,0),se=Math.sqrt(sse/(n-2)/sx),t=T95[n-2]||2.1;return{b,c,t0,n,span:x[n-1]-x[0],lo:b-t*se,hi:b+t*se,from:a[0].d,to:a[n-1].d}}
+function pick(p,all){const w=p.win||'auto';let a=all,why='';if(w==='auto'){const st=[p.ras,p.sg,p.tol].filter(Boolean).sort();if(st.length){const L=st[st.length-1],post=all.filter(q=>days(L,q.d)>=90);if(post.length>=3&&days(post[0].d,post[post.length-1].d)>=180){a=post;why='薬を始めて3か月後からの値で計算'}else{a=all.filter(q=>!st.some(s=>days(s,q.d)>0&&days(s,q.d)<90));why='薬の開始前後の値が混ざっている'}}}else if(w!=='all'&&all.length){const last=all[all.length-1].d;a=all.filter(q=>days(q.d,last)<=+w)}return{a,why}}
+function judge(p,today){
+ const ok=p.by>1900&&p.bm>0;const all=ok?p.m.filter(q=>!q.off).slice().sort((a,b)=>a.d<b.d?-1:1).map(q=>({...q,age:ageAt(p,q.d)})).filter(q=>q.age>=18).map(q=>({...q,e:egfr(q.cr,q.age,p.sex)})):[];
+ if(!all.length)return{all,j:[]};
+ const L=all[all.length-1],g=stage(L.e),A=p.alb,age=L.age,{a,why}=pick(p,all),f=fit(a),firm=f&&f.span>=0.95,dm=p.dm,prot=A===2||A===3;
+ let acute=null,recov=null;for(let i=0;i<all.length;i++)for(let k=i+1;k<all.length;k++)if(days(all[i].d,all[k].d)<=92&&all[k].e<=all[i].e*0.7){const z={a:all[i],b:all[k],p:Math.round((1-all[k].e/all[i].e)*100)};if(L.e<=all[i].e*0.7)acute=z;else recov=z}
+ const b3=all.find(q=>days(q.d,L.d)<=1096),dec=b3&&b3!==L&&days(b3.d,L.d)>=330?Math.round((1-L.e/b3.e)*100):0;
+ const rapid=firm&&f.b<=-5,slow5=f&&f.span>=5&&f.b<=-2.5,j=[];
+ // 1 紹介
+ let ref=false,R={t:'腎臓専門医への紹介',li:[],s:'CKD 診療ガイドライン 2023 表4'};
+ const G=GN[g],an=A?'A'+A:'';
+ if(g>=3)ref=true,R.li.push(`eGFR ${L.e}（${G}）。45 未満は蛋白尿によらず紹介`);
+ else if(g===2&&age<40)ref=true,R.li.push('G3a で 40 歳未満は蛋白尿によらず紹介');
+ else if(g===2&&prot)ref=true,R.li.push(`G3a で ${an} は紹介`);
+ else if(g<2&&A===3)ref=true,R.li.push(`${G} でも A3 は紹介`);
+ else if(g<2&&A===2&&p.hu)ref=true,R.li.push(`${G}・A2 で血尿があれば紹介`);
+ if(acute)Object.assign(R,{c:'red',v:'速やかに紹介',h:`3か月以内に eGFR が ${acute.p}% 低下`}),R.li.unshift(`${acute.a.d} の ${acute.a.e} → ${acute.b.d} の ${acute.b.e}。薬の開始直後でも 30% 以上なら紹介`);
+ else if(ref)R.c='red',R.v='紹介',R.h='紹介の基準に当たる';
+ else if(p.pkd)R.c='red',R.v='紹介',R.h='遺伝性の腎疾患',R.li.push('表4 には当たらないが、KDIGO 2024 は遺伝性腎疾患を紹介の対象とする');
+ else if(!A)R.c='need',R.v='尿検査が必要',R.h='蛋白尿が分かれば決まる',R.li.push(g===2?'G3a・40 歳以上：尿蛋白/Cr 比 0.15 以上（±以上）なら紹介':`${G}：尿蛋白/Cr 比 0.50 以上（＋以上）、または 0.15 以上で血尿があれば紹介`);
+ else R.c='ok',R.v='今は当たらない',R.h='生活指導・診療を続ける',(g<2&&A===2)&&R.li.push('血尿が＋になれば紹介');
+ if(rapid)R.li.push(`傾き ${String(r1(f.b)).replace('-','−')}/年は急速進行（−5 を超える低下）。表4 の項目ではないが、原因を調べる`);
+ if(dec>=30)R.li.push(`3年以内に ${dec}% 低下。1〜3年で 30% 以上の低下は末期腎不全のリスク`);
+ if(recov&&!acute)R.li.push(`${recov.b.d} に ${recov.p}% の低下があったが、戻っている。急性腎障害の値なら記録で「除く」`);
+ j.push(R);
+ // 2 RAS
+ const ckd=g>=2||prot,bp=dm||prot?'130/80':A===1?'140/90':null;
+ const S={t:'ARB／ACE阻害薬',li:[],s:'CKD 診療ガイドライン 2023 第2章 表1'};
+ if(p.ras){const pre=all.filter(q=>q.d<=p.ras).pop(),po=all.filter(q=>q.d>p.ras&&days(p.ras,q.d)<=92),up=pre&&po.length?Math.max(...po.map(q=>q.cr/pre.cr)):0,n=days(p.ras,today);
+  if(up>1.3)Object.assign(S,{c:'red',v:'使用中',h:`開始後 Cr が ${Math.round(up*100-100)}% 上昇`}),S.li.push('30% を超える上昇：脱水・NSAIDs・利尿薬・腎動脈狭窄を調べ、減量・中止を検討');
+  else if(!po.length&&n>=14&&n<=120)Object.assign(S,{c:'need',v:'使用中',h:'開始後の Cr・K を確認'}),S.li.push('開始・増量の 2〜4 週後に血圧・Cr・K を測る');
+  else Object.assign(S,{c:'ok',v:'使用中',h:'続ける'}),S.li.push(up?`開始後の Cr の変化 ${up>=1?'+':''}${Math.round(up*100-100)}%（30% 以内なら続ける）`:'開始・増量の 2〜4 週後に Cr・K を測り、Cr の上昇 30% 以内なら続ける');
+  if(L.e<30)S.li.push('eGFR 30 未満になっても、それだけでは中止しない');S.s+='、KDIGO 2024 3.6'}
+ else if(!ckd&&A&&!p.pkd)Object.assign(S,{c:'',v:'対象外',h:'蛋白尿・腎機能低下がない'}),p.ht&&S.li.push('降圧薬は一般の高血圧と同じ選び方');
+ else if(p.ht&&age>=75&&g>=4)Object.assign(S,{c:'',v:'第1選択ではない',h:'まず Ca 拮抗薬'}),S.li.push('75 歳以上の G4・G5。降圧が足りなければ ARB などを慎重に併用');
+ else if(p.ht&&p.pkd&&!(age>=75&&g>=4))Object.assign(S,{c:'do',v:'開始を検討',h:'ADPKD の高血圧',s:'多発性嚢胞腎診療ガイドライン 2020（2C）'}),S.li.push('ADPKD の高血圧に ACE阻害薬／ARB を提案（弱い推奨）');
+ else if(!A)Object.assign(S,{c:'need',v:'尿検査が必要',h:'蛋白尿の有無で決まる'}),S.li.push('0.15 g/gCr 以上（アルブミンは 30 mg/gCr 以上）なら第1選択');
+ else if(p.ht&&prot)Object.assign(S,{c:'do',v:'開始を検討',h:'第1選択'}),S.li.push(`高血圧 ＋ 蛋白尿 ${an}（糖尿病の有無によらない）`);
+ else if(p.ht)Object.assign(S,{c:'',v:'選択肢の1つ',h:'ARB・Ca拮抗薬・利尿薬から選ぶ'}),S.li.push('蛋白尿がなければ、ARB／ACE阻害薬が優れるという十分なエビデンスはない');
+ else if(prot&&g<5)Object.assign(S,{c:'do',v:'開始を検討',h:'高血圧がなくても KDIGO は'+(A===3||dm?'推奨':'提案'),s:'KDIGO 2024 3.6.'+(dm?'3（1B）':A===3?'1（1B）':'2（2C）')}),S.li.push('日本のガイドラインの表は高血圧のある人が対象。血圧が低ければ無理に使わない');
+ else Object.assign(S,{c:'',v:'該当なし',h:'腎臓のために始める基準には当たらない'});
+ if(!p.ras&&S.c==='do'){if(g>=4)S.li.push('G4・G5 は少量から');S.li.push('2〜4 週後に Cr・K。妊娠は禁忌、両側腎動脈狭窄・脱水・高K に注意')}
+ if(p.ht&&bp)S.li.push(`降圧目標（診察室） ${bp} mmHg 未満`);
+ j.push(S);
+ // 3 SGLT2
+ const Q={t:'SGLT2阻害薬',li:[],s:'日本腎臓学会 recommendation 2022'};
+ if(p.sg)Object.assign(Q,{c:'ok',v:'使用中',h:'続ける'}),Q.li.push(L.e<15?'eGFR 15 未満。副作用に注意しながら継続':'開始 2 週〜2 か月に eGFR を測る。初期の低下はふつう');
+ else if(L.e<15)Object.assign(Q,{c:'',v:'新しく始めない',h:'eGFR 15 未満'});
+ else if(p.pkd)Object.assign(Q,{c:'',v:'慎重に判断',h:'ADPKD では十分なエビデンスがない'});
+ else if(!ckd&&A)Object.assign(Q,{c:'',v:'対象外',h:'CKD の基準に当たらない'});
+ else if(dm&&ckd)Object.assign(Q,{c:'do',v:'開始を検討',h:'糖尿病合併 CKD'}),Q.li.push('蛋白尿・腎機能によらず積極的に考慮。1型はケトアシドーシスに注意');
+ else if(!A)Object.assign(Q,{c:'need',v:'尿検査が必要',h:'蛋白尿があれば対象'});
+ else if(prot)Object.assign(Q,{c:'do',v:'開始を検討',h:'蛋白尿のある CKD'}),Q.li.push('原疾患の治療に加えて考慮');
+ else{Object.assign(Q,{c:'',v:'推奨の外',h:'糖尿病も蛋白尿もない'});if(L.e>=20&&L.e<=45)Q.li.push('KDIGO 2024 は eGFR 20〜45 なら提案（2B）')}
+ if(Q.c==='do'){if(L.e<20)Q.li.push('eGFR 15〜20 は使えるがエビデンスがない');Q.li.push('2 週〜2 か月後に eGFR。シックデイ・手術 3 日前から休薬。薬ごとの適応を添文で確認')}
+ j.push(Q);
+ // 4 トルバプタン
+ const V={t:'トルバプタン（ADPKD）',li:[],s:'電子添文、多発性嚢胞腎診療ガイドライン 2020'};
+ if(!p.pkd)Object.assign(V,{c:'',v:'対象外',h:'ADPKD の人だけ'}),rapid&&V.li.push('急速進行だけでは適応にならない。両腎に嚢胞が多ければエコー・CT で ADPKD を確認');
+ else{const k=(p.tkv||[]).slice().sort((a,b)=>a.d<b.d?-1:1),l=k[k.length-1],y=k.length>1?days(k[0].d,l.d)/365.25:0,gr=y>=0.5?r1(((l.v/k[0].v)**(1/y)-1)*100):null,v=l?l.v>=750:null,q=gr===null?null:gr>=5,m=(b,t)=>`${b===null?'未確認':b?'該当':'非該当'}：${t}`;
+  V.li.push(m(L.e>=15,`eGFR 15 以上（${L.e}）`),m(v,`総腎容積 750 mL 以上${l?`（${l.v}）`:''}`),m(q,`増大速度 おおむね 5%/年 以上${gr===null?'（半年以上あけた 2 回の TKV が必要）':`（${gr}%/年）`}`));
+  V.li.push(rapid?`eGFR の傾き ${String(r1(f.b)).replace('-','−')}/年：急速進行例（−5/年 以下）`:slow5?`eGFR の傾き ${String(r1(f.b)).replace('-','−')}/年が 5 年以上：急速進行例（5年以上連続で −2.5/年 以下）か確認`:f?`eGFR の傾き ${String(r1(f.b)).replace('-','−')}/年：急速進行の目安（−5/年、または5年以上続く −2.5/年）には当たらない`:'eGFR の傾きは 3 点以上で計算');
+  if(p.tol)Object.assign(V,{c:L.e<15?'red':'ok',v:'使用中',h:L.e<15?'eGFR 15 未満は禁忌':'月1回の肝機能・血清Na'});
+  else if(L.e<15)Object.assign(V,{c:'red',v:'禁忌',h:'eGFR 15 未満'});
+  else if(v&&q)Object.assign(V,{c:'do',v:'専門医で開始を検討',h:'容積の条件を満たす'});
+  else if(v===false||q===false)Object.assign(V,{c:'',v:'今は適応外',h:'容積の条件を満たさない'});
+  else Object.assign(V,{c:'need',v:'画像検査が必要',h:rapid||slow5?'急速進行。TKV を測る':'TKV が分かれば決まる'});
+  if(!p.tol&&L.e>=15)V.li.push('肝機能障害とその既往・妊娠・高Na・口渇を感じない人は禁忌。入院で開始し、処方は講習を受けた医師のみ')}
+ j.push(V);
+ return{all,a,why,f,firm,L,g,j,A}}
+function parse(t){const out=[],bad=[];for(const l of t.normalize('NFKC').split('\n')){if(!l.trim())continue;const m=l.match(/^\s*(R|令和)?\s*(\d{1,4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})日?[\s,:、]+(?:Cr\s*)?(\d+(?:\.\d+)?)/i);if(!m){bad.push(l);continue}const y=+m[2]+(m[1]?2018:0),d=`${y}-${m[3].padStart(2,'0')}-${m[4].padStart(2,'0')}`,c=+m[5],D=new Date(T(d));if(y<1980||D.getUTCMonth()+1!==+m[3]||c<.1||c>30){bad.push(l);continue}out.push({d,cr:c})}return{out,bad}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='egfr-slope-v1',now=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ago=n=>addD(now(),-n),Y=new Date().getFullYear();
+const blank=n=>({name:n,sex:'m',by:null,bm:1,alb:0,m:[],tkv:[],win:'auto'});
+const sample=()=>({i:0,p:[
+{...blank('例1 糖尿病'),by:Y-62,bm:4,alb:3,dm:true,ht:true,m:[[900,1.02],[720,1.12],[540,1.2],[360,1.33],[180,1.44],[7,1.58]].map(([a,c])=>({d:ago(a),cr:c}))},
+{...blank('例2 ADPKD'),sex:'f',by:Y-41,bm:9,alb:1,ht:true,pkd:true,m:[[1100,.78],[800,.85],[540,.92],[270,1.01],[10,1.1]].map(([a,c])=>({d:ago(a),cr:c})),tkv:[{d:ago(760),v:980},{d:ago(20),v:1120}]}]});
+let S,sv=true;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!Array.isArray(S.p))S=sample();
+const P=()=>S.p[S.i]||S.p[S.i=0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){sv=false}};
+let R,arm=0;
+function chart(){if(!R||$('one').hidden)return;const s=$('ch'),W=s.clientWidth||340,H=270,l=34,r=36,t=16,b=26;if(!R.all.length){s.innerHTML='';return}
+ const xs=R.all.map(q=>T(q.d)),x0=Math.min(...xs),x1=Math.max(...xs,x0+180*DAY),mx=Math.max(60,...R.all.map(q=>q.e))*1.1,X=v=>l+8+(v-x0)/(x1-x0)*(W-l-r-16),Yy=v=>H-b-v/mx*(H-t-b);
+ let h='';[[90,'G2'],[60,'G3a'],[45,'G3b'],[30,'G4'],[15,'G5']].forEach(([v,n])=>{if(v<mx)h+=`<line x1="${l}" x2="${W-r}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Yy(v)+4}" text-anchor="end" font-size="13" fill="var(--sub)">${v}</text><text x="${W}" y="${Yy(v)+16}" text-anchor="end" font-size="13" fill="var(--sub)">${n}</text>`});
+ const p=P();[['ras','ARB/ACE'],['sg','SGLT2'],['tol','トルバプタン']].forEach(([k,n],i)=>{if(p[k]&&T(p[k])>=x0&&T(p[k])<=x1){const x=X(T(p[k])),e=x>W-90;h+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-b}" stroke="var(--sub)" stroke-dasharray="2 4"/><text x="${x+(e?-4:4)}" y="${H-b-6-i*15}" text-anchor="${e?'end':'start'}" font-size="13" fill="var(--sub)">${n}</text>`}});
+ const f=R.f;if(f){const v=d=>f.c+f.b*(T(d)-f.t0)/DAY/365.25;h+=`<line x1="${X(T(f.from))}" y1="${Yy(v(f.from))}" x2="${X(T(f.to))}" y2="${Yy(v(f.to))}" stroke="var(--acc)" stroke-width="2"/>`}
+ R.all.forEach(q=>h+=`<circle cx="${X(T(q.d))}" cy="${Yy(q.e)}" r="5" fill="${R.a.includes(q)?'var(--acc)':'var(--sub)'}" stroke="var(--bg)" stroke-width="2"/>`);
+ const a=R.all[0].d,z=R.all[R.all.length-1].d;h+=`<text x="${l}" y="${H-6}" font-size="13" fill="var(--sub)">${a.slice(0,7)}</text>`+(a!==z?`<text x="${W-r}" y="${H-6}" text-anchor="end" font-size="13" fill="var(--sub)">${z.slice(0,7)}</text>`:'');
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ s.onpointermove=s.onpointerdown=e=>{const px=e.clientX-s.getBoundingClientRect().left,q=R.all.reduce((m,c)=>Math.abs(X(T(c.d))-px)<Math.abs(X(T(m.d))-px)?c:m);$('tip').textContent=`${q.d}　Cr ${q.cr}　eGFR ${q.e}`}}
+function draw(form){const p=P();R=judge(p,now());save();
+ $('pn').textContent=p.name||'名前なし';
+ $('psum').textContent=p.by?[ageAt(p,now())+'歳',p.sex==='f'?'女性':'男性',p.alb?'尿蛋白 A'+p.alb:'尿蛋白 未測定',p.dm&&'糖尿病',p.ht&&'高血圧',p.hu&&'血尿',p.pkd&&'ADPKD',p.ras&&'ARB/ACE阻害薬',p.sg&&'SGLT2阻害薬',p.tol&&'トルバプタン'].filter(Boolean).join('・'):'患者の情報（生まれた年は必須）';
+ if(form){for(const k of['name','sex','by','bm','ras','sg','tol'])$(k).value=p[k]??'';for(const k of['dm','ht','hu','pkd'])$(k).checked=!!p[k];$('win').value=p.win||'auto'}
+ $('pk').hidden=$('tolw').hidden=!p.pkd;
+ $('alb').innerHTML=[['未測定',''],['A1','0.15 未満<br>/ 30 未満'],['A2','0.15–0.49<br>/ 30–299'],['A3','0.50 以上<br>/ 300 以上']].map(([a,b],i)=>`<button data-a="${i}" aria-pressed="${(p.alb||0)===i}">${a}<small>${b}</small></button>`).join('');
+ $('tk').innerHTML=(p.tkv||[]).map((q,i)=>`<tr><td>${E(q.d)}</td><td>${+q.v} mL</td><td><button class="x" data-t="${i}">消す</button></td></tr>`).join('');
+ if(!R.L){$('now').innerHTML='';$('nown').textContent=p.by?'Cr を記録すると eGFR が出ます。':'生まれた年と性別を入れて、Cr を記録してください。';$('js').innerHTML='<p class="note">記録がまだありません。</p>'}
+ else{const f=R.f;$('now').innerHTML=`<div><span>eGFR（${E(R.L.d)}・${R.L.age}歳）</span><b>${R.L.e}</b><span>${GN[R.g]}${R.A?' A'+R.A:''}</span></div><div><span>傾き（/年）</span><b>${f?(f.b>0?'+':'')+f.b.toFixed(1).replace('-','−'):'—'}</b><span>${f?`${f.n}点・${f.span<1?Math.round(f.span*12)+'か月':f.span.toFixed(1)+'年'}${R.firm?'':'（参考：1年未満）'}`:'3点以上で計算'}</span></div>`;
+  const n=[];if(f&&f.n>3)n.push(`傾きの95%信頼区間 ${f.lo.toFixed(1).replace('-','−')}〜${f.hi.toFixed(1).replace('-','−')}`);if(R.why)n.push(R.why);if(R.firm&&f.b<-1&&R.L.e>15){const y=(R.L.e-15)/-f.b;if(y<30)n.push(`この傾きのままなら eGFR 15 まで約 ${y<1?'1年以内':Math.round(y)+'年'}（単純な延長）`)}if(R.all.length<2)n.push('CKD は 3 か月以上続くことで診断。再検を');$('nown').textContent=n.join('。')+(n.length?'。':'');
+  $('js').innerHTML=R.j.map(q=>`<article class="j ${q.c||''}"><div class="v">${q.t}　${q.v}</div><h3>${q.h}</h3>${q.li.length?`<ul>${q.li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<small>${q.s}</small></article>`).join('')}
+ $('heat').innerHTML='<tr><th></th><th>A1</th><th>A2</th><th>A3</th></tr>'+HEAT.map((w,i)=>`<tr class="${R.L&&i===R.g&&!R.A?'row':''}"><th>${GN[i]}</th>${w.map((c,k)=>`<td class="c${c}${R.L&&i===R.g&&k+1===R.A?' on':''}">${R.L&&i===R.g&&k+1===R.A?'現在':''}</td>`).join('')}</tr>`).join('');
+ $('nextt').textContent=R.L&&R.A?'検査の間隔の目安：'+['CKD の基準に当たらない（ほかに腎障害の所見がなければ）','6〜12か月に1回以上','3〜6か月に1回以上','3か月に1回以上'][HEAT[R.g][R.A-1]]:'';
+ const by={};R.all.forEach(q=>by[q.d]=q);$('rec').innerHTML='<tr><th>採血日</th><th>Cr</th><th>eGFR</th><th></th></tr>'+p.m.map((q,i)=>({q,i})).sort((a,b)=>a.q.d<b.q.d?1:-1).map(({q,i})=>`<tr class="${q.off?'off':''}"><td>${E(q.d)}</td><td>${+q.cr}</td><td>${by[q.d]&&!q.off?by[q.d].e:'—'}</td><td><button class="x" data-o="${i}">${q.off?'戻す':'除く'}</button><button class="x" data-m="${i}">消す</button></td></tr>`).join('');
+ $('tip').textContent=sv?'':'この端末では保存できません。閉じると消えます。';chart()}
+const put=(p,q)=>{const o=p.m.find(z=>z.d===q.d);o?Object.assign(o,q,{off:false}):p.m.push(q)};
+const add=()=>{const c=parseFloat($('cr').value.normalize('NFKC')),d=$('d').value,p=P();let e='';if(!p.by)e='先に生まれた年を入れてください。',$('prof').open=true;else if(!d||d>now())e='採血日を確かめてください。';else if(!(c>=.1&&c<=30))e='Cr は 0.1〜30 mg/dL で入れてください。';else if(ageAt(p,d)<18)e='18 歳未満には使えません。';$('err').textContent=e;if(e)return;put(p,{d,cr:c});$('cr').value='';touched=0;$('d').value=now();if(innerWidth<900)$('prof').open=false;draw()};
+let touched=0;$('d').value=now();$('d').oninput=()=>touched=1;addEventListener('focus',()=>{if(!touched)$('d').value=now()});
+$('bm').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+$('add').onclick=add;$('cr').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)add()};
+const list=()=>{save();const w=$('q').value.normalize('NFKC').trim();$('q').hidden=S.p.length<8;
+ $('pl').innerHTML=S.p.map((p,i)=>{if(!$('q').hidden&&w&&!(p.name||'').normalize('NFKC').includes(w))return'';const r=judge(p,now()),L=r.L,v=r.j[0],f=r.f;
+  return`<li><button data-i="${i}"><b>${E(p.name||'名前なし')}</b><span class="n">${L?'eGFR '+L.e:'—'}</span><small>${p.by?ageAt(p,now())+'歳・':''}${p.sex==='f'?'女性':'男性'}${L?`・${E(L.d)}`:''}</small><small class="n">${f?'傾き '+f.b.toFixed(1).replace('-','−')+'/年':''}</small><small class="${v?v.c:''}">${v?({ok:'紹介の基準に当たらない',need:'紹介の判定に尿検査が必要'}[v.c]||'専門医へ'+v.v):'記録なし'}</small><small class="n">${L?GN[r.g]+(r.A?' A'+r.A:''):''}</small></button></li>`}).join('')||'<li><p class="note">患者がいません。「患者を追加」から始めてください。</p></li>';
+ if(!sv)$('sv').textContent='この端末では保存できません。閉じると消えます。'};
+// 画面の切り替え（端末の「戻る」でも一覧に戻る）
+const OK='egfr-slope-ok';let read=0;try{read=localStorage.getItem(OK)}catch(e){}
+const show=()=>{$('intro').hidden=!!read;if(!read){$('list').hidden=$('one').hidden=true;scrollTo(0,0);return}const o=location.hash==='#patient'&&!!S.p[S.i];$('one').hidden=!o;$('list').hidden=o;arm=0;$('del').textContent='この患者を消す';$('err').textContent='';if(o){$('prof').open=!P().by||innerWidth>=900;$('cr').value='';$('bulk').value='';$('bulkm').textContent='';$('tv').value='';draw(1)}else list();scrollTo(0,0)};
+const open1=i=>{S.i=i;save();location.hash==='#patient'?show():location.hash='patient'},home=()=>{location.hash?location.hash='':show()};
+addEventListener('hashchange',show);$('agree').onclick=()=>{read=1;try{localStorage.setItem(OK,'1')}catch(e){}show()};$('again').onclick=()=>{read=0;show()};
+$('back').onclick=home;$('q').oninput=list;
+$('pl').onclick=e=>{const b=e.target.closest('button');if(b)open1(+b.dataset.i)};
+$('newp').onclick=()=>{S.p.push(blank('患者'+(S.p.length+1)));open1(S.p.length-1)};
+for(const k of['name','sex','ras','sg','tol','win'])$(k).onchange=e=>{P()[k]=e.target.value;draw()};
+$('bm').onchange=e=>{P().bm=+e.target.value;draw()};
+$('by').onchange=e=>{const v=+e.target.value.normalize('NFKC');P().by=v>1900&&v<=Y-18?v:null;$('err').textContent=P().by?'':'生まれた年は西暦 4 桁（18 歳以上）で入れてください。';draw()};
+for(const k of['dm','ht','hu','pkd'])$(k).onchange=e=>{P()[k]=e.target.checked;if(k==='pkd'&&!e.target.checked){P().tol='';$('tol').value=''}draw()};
+$('alb').onclick=e=>{const b=e.target.closest('button');if(b){P().alb=+b.dataset.a;draw()}};
+$('tadd').onclick=()=>{const v=+$('tv').value.normalize('NFKC'),d=$('td').value;if(!d||d>now()||!(v>100&&v<20000)){$('err').textContent='TKV の撮影日と値（100〜20000 mL）を確かめてください。';return}$('err').textContent='';(P().tkv=P().tkv||[]).push({d,v});$('tv').value='';draw()};
+$('tk').onclick=e=>{const b=e.target.closest('button');if(b){P().tkv.splice(+b.dataset.t,1);draw()}};
+$('rec').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=P().m;if(b.dataset.o)m[b.dataset.o].off=!m[b.dataset.o].off;else m.splice(+b.dataset.m,1);draw()};
+$('bulkgo').onclick=()=>{const{out,bad}=parse($('bulk').value),ok=out.filter(q=>q.d<=now());ok.forEach(q=>put(P(),q));$('bulkm').textContent=`${ok.length} 件を取り込みました。`+(bad.length+out.length-ok.length?` 読めなかった行：${bad.concat(out.filter(q=>q.d>now()).map(q=>q.d)).join(' / ')}`:'');$('bulk').value=bad.join('\n');draw()};
+$('exp').onclick=async()=>{$('bk').value=JSON.stringify(S);$('bk').select();try{await navigator.clipboard.writeText($('bk').value);$('bkm').textContent='コピーしました。'}catch(e){$('bkm').textContent='上の文字列をコピーしてください。'}};
+$('imp').onclick=()=>{try{const o=JSON.parse($('bk').value),D=/^\d{4}-\d\d-\d\d$/;if(!Array.isArray(o.p)||!o.p.every(p=>Array.isArray(p.m)&&p.m.every(q=>D.test(q.d)&&q.cr>0)&&(p.tkv||[]).every(q=>D.test(q.d)&&q.v>0)))throw 0;S={i:0,p:o.p};list();$('bkm').textContent='戻しました。'}catch(e){$('bkm').textContent='控えの文字列として読めません。'}};
+$('del').onclick=()=>{if(!arm){arm=1;$('del').textContent='もう一度押すと消えます';return}arm=0;$('del').textContent='この患者を消す';S.p.splice(S.i,1);S.i=0;home()};
+show();
+// ホーム画面への追加とオフライン（自分のサイトに置いたときだけ働く）
+const local=['localhost','127.0.0.1'].includes(location.hostname);
+if('serviceWorker'in navigator&&self===top&&(location.protocol==='https:'||local)&&!/(^|\.)claude/.test(location.hostname)){
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ask;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false;$('instb').hidden=false;$('insti').textContent='追加すると、電波がなくても開けます。'});
+ $('instb').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
+ addEventListener('appinstalled',()=>$('inst').hidden=true);
+ if(!alone&&/iPhone|iPad/.test(navigator.userAgent)){$('inst').hidden=false;$('instb').hidden=true;$('insti').textContent='共有ボタン →「ホーム画面に追加」で、電波がなくても開けます。Safari と追加後のアプリでは記録が別になるので、先に追加してから使ってください。'}
+ $('add').addEventListener('click',()=>navigator.storage?.persist?.().catch(()=>{}),{once:true});
+}
+const ro=new ResizeObserver(chart);ro.observe($('ch'));
+const h=self.claude?.hot;h?.snapshot?.(()=>({cr:$('cr').value,d:touched?$('d').value:'',b:$('bulk').value}));h?.ready?.(x=>{if(x?.cr)$('cr').value=x.cr;if(x?.d){$('d').value=x.d;touched=1}if(x?.b)$('bulk').value=x.b});
+}</script></body></html>
